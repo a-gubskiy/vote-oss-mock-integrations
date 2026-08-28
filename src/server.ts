@@ -27,7 +27,7 @@
  * ├────────────────┬─────────────────────────────────────────────────────────┤
  * │  employee      │ NotStudentError  – EMPLOYEE_ID set, STUDENT_ID empty    │
  * │  both          │ valid student who is also an employee                   │
- * │  no-diia       │ NotDiiaAuthError – AUTH_METHOD = BANK_ID                │
+ * │  wrong-auth    │ NotAllowedAuthMethodError – AUTH_METHOD = WRONG         │
  * │  invalid       │ InvalidUserDataError – STUDENT_ID and NAME empty        │
  * │  academic      │ NotStudyingError – campus status = OnAcademicLeave      │
  * │  dismissed     │ NotStudyingError – campus status = Dismissed            │
@@ -258,7 +258,7 @@ type PreTicket = { kind: 'predefined'; id: string };
 type ParsedTicket = DynTicket | PreTicket;
 
 const PREDEFINED_IDS = new Set([
-  'employee', 'both', 'no-diia', 'invalid', 'academic', 'dismissed',
+  'employee', 'both', 'wrong-auth', 'invalid', 'academic', 'dismissed',
 ]);
 
 function parseTicket(tid: string): ParsedTicket {
@@ -368,14 +368,14 @@ const PREDEFINED_KPIID: Record<string, KpiIdUserInfo> = {
     TIME_STAMP: '2024-09-01T08:00:00.000Z',
   },
 
-  /** Wrong auth method → resolveTicket throws NotDiiaAuthError */
-  'no-diia': {
+  /** Wrong auth method → resolveTicket throws NotAllowedAuthMethodError */
+  'wrong-auth': {
     EMPLOYEE_ID: '',
-    STUDENT_ID: 'pre.nodiia',
-    AUTH_METHOD: 'BANK_ID',
+    STUDENT_ID: 'pre.wrongauth',
+    AUTH_METHOD: 'WRONG',
     TAX_ID: '1111111111',
     NAME: 'Іваненко Олег Петрович',
-    TRACE_ID: 'trace-nodiia',
+    TRACE_ID: 'trace-wrongauth',
     TIME_STAMP: '2024-09-01T08:00:00.000Z',
   },
 
@@ -523,7 +523,7 @@ function handleStudents(_req: http.IncomingMessage, res: http.ServerResponse): v
     predefined: [
       { ticketId: 'employee', trigger: 'NotStudentError', note: 'EMPLOYEE_ID set, STUDENT_ID empty' },
       { ticketId: 'both', trigger: '(valid student)', note: 'Both EMPLOYEE_ID and STUDENT_ID set; treated as student' },
-      { ticketId: 'no-diia', trigger: 'NotDiiaAuthError', note: 'AUTH_METHOD = BANK_ID instead of DIIA' },
+      { ticketId: 'wrong-auth', trigger: 'NotAllowedAuthMethodError', note: 'AUTH_METHOD = WRONG' },
       { ticketId: 'invalid', trigger: 'InvalidUserDataError', note: 'STUDENT_ID and NAME are empty strings' },
       { ticketId: 'academic', trigger: 'NotStudyingError', note: 'Campus status = OnAcademicLeave' },
       { ticketId: 'dismissed', trigger: 'NotStudyingError', note: 'Campus status = Dismissed' },
